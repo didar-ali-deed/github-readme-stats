@@ -38,7 +38,4 @@ class MissingParamError extends Error {
   }
 }
 
-export {
-  CustomError,
-  MissingParamError,
-};
+export { CustomError, MissingParamError };
