@@ -65,9 +65,4 @@ const parseEmojis = (str) => {
   });
 };
 
-export {
-  clampValue,
-  lowercaseTrim,
-  chunkArray,
-  parseEmojis,
-};
+export { clampValue, lowercaseTrim, chunkArray, parseEmojis };
