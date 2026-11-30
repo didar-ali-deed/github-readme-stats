@@ -109,8 +109,4 @@ const measureText = (str, fontSize = 10) => {
   );
 };
 
-export {
-  createProgressNode,
-  flexLayout,
-  measureText,
-};
+export { createProgressNode, flexLayout, measureText };
