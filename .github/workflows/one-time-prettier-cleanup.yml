@@ -5,6 +5,7 @@ on:
       - chore/prettier-format-cleanup
 permissions:
   contents: write
+  workflows: write
 jobs:
   format:
     runs-on: ubuntu-latest
