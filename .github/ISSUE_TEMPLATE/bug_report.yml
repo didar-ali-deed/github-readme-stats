@@ -10,7 +10,9 @@ body:
   - type: textarea
     attributes:
       label: What happened?
-      description: Describe the issue and include the endpoint and options used. Remove private information.
+      description:
+        Describe the issue and include the endpoint and options used. Remove
+        private information.
     validations:
       required: true
   - type: textarea
