@@ -1,0 +1,62 @@
+name: Dependabot Safe Auto-Merge
+
+on:
+  workflow_run:
+    workflows: ["Test"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Merge tested patch updates
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find matching Dependabot PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          PR_JSON="$(gh api "repos/${REPOSITORY}/pulls?state=open&per_page=100" --jq ".[] | select(.head.sha == \"${TESTED_SHA}\" and .user.login == \"dependabot[bot]\" and .head.repo.full_name == \"${REPOSITORY}\" and .base.ref == \"main\")" | head -n 1)"
+          if [ -z "$PR_JSON" ]; then
+            echo "No open Dependabot PR matches the successfully tested commit."
+            exit 0
+          fi
+
+          PR_NUMBER="$(printf '%s' "$PR_JSON" | jq -r '.number')"
+          PR_TITLE="$(printf '%s' "$PR_JSON" | jq -r '.title')"
+
+          # Conservative policy: auto-merge only strict semantic-version patch bumps.
+          if [[ ! "$PR_TITLE" =~ from[[:space:]]v?([0-9]+)\.([0-9]+)\.([0-9]+)[[:space:]]to[[:space:]]v?([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+            echo "Skipping PR #${PR_NUMBER}: version change is not a plain x.y.z update."
+            exit 0
+          fi
+
+          OLD_MAJOR="${BASH_REMATCH[1]}"
+          OLD_MINOR="${BASH_REMATCH[2]}"
+          OLD_PATCH="${BASH_REMATCH[3]}"
+          NEW_MAJOR="${BASH_REMATCH[4]}"
+          NEW_MINOR="${BASH_REMATCH[5]}"
+          NEW_PATCH="${BASH_REMATCH[6]}"
+
+          if [ "$OLD_MAJOR" != "$NEW_MAJOR" ] || [ "$OLD_MINOR" != "$NEW_MINOR" ] || [ "$NEW_PATCH" -le "$OLD_PATCH" ]; then
+            echo "Skipping PR #${PR_NUMBER}: only patch-level upgrades are eligible."
+            exit 0
+          fi
+
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Eligible patch update: PR #${PR_NUMBER} — ${PR_TITLE}"
+
+      - name: Squash-merge eligible PR
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: gh pr merge "$PR_NUMBER" --squash --delete-branch
