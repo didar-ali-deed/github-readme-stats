@@ -109,7 +109,7 @@ const fetcher = (variables, token) => {
  * @param {string|undefined} variables.startTime Time to start the count of total commits.
  * @returns {Promise<import('axios').AxiosResponse>} Axios response.
  *
- * @description This function supports multi-page fetching if the 'FETCH_MULTI_PAGE_STARS' environment variable is set to true.
+ * @description Set FETCH_MULTI_PAGE_STARS to true to fetch every repository page for star counts.
  */
 const statsFetcher = async ({
   username,
@@ -144,7 +144,7 @@ const statsFetcher = async ({
       stats = res;
     }
 
-    // Disable multi page fetching on public Vercel instance due to rate limits.
+    // Keep extra pages opt-in to avoid unnecessary API requests.
     const repoNodesWithStars = repoNodes.filter(
       (node) => node.stargazers.totalCount !== 0,
     );

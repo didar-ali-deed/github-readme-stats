@@ -3,40 +3,6 @@
 import toEmoji from "emoji-name-map";
 
 /**
- * Returns boolean if value is either "true" or "false" else the value as it is.
- *
- * @param {string | boolean} value The value to parse.
- * @returns {boolean | undefined } The parsed value.
- */
-const parseBoolean = (value) => {
-  if (typeof value === "boolean") {
-    return value;
-  }
-
-  if (typeof value === "string") {
-    if (value.toLowerCase() === "true") {
-      return true;
-    } else if (value.toLowerCase() === "false") {
-      return false;
-    }
-  }
-  return undefined;
-};
-
-/**
- * Parse string to array of strings.
- *
- * @param {string} str The string to parse.
- * @returns {string[]} The array of strings.
- */
-const parseArray = (str) => {
-  if (!str) {
-    return [];
-  }
-  return str.split(",");
-};
-
-/**
  * Clamp the given number between the given range.
  *
  * @param {number} number The number to clamp.
@@ -99,26 +65,9 @@ const parseEmojis = (str) => {
   });
 };
 
-/**
- * Get diff in minutes between two dates.
- *
- * @param {Date} d1 First date.
- * @param {Date} d2 Second date.
- * @returns {number} Number of minutes between the two dates.
- */
-const dateDiff = (d1, d2) => {
-  const date1 = new Date(d1);
-  const date2 = new Date(d2);
-  const diff = date1.getTime() - date2.getTime();
-  return Math.round(diff / (1000 * 60));
-};
-
 export {
-  parseBoolean,
-  parseArray,
   clampValue,
   lowercaseTrim,
   chunkArray,
   parseEmojis,
-  dateDiff,
 };

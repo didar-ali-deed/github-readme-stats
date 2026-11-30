@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Didar Versions</title>
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb" />
+      <stop offset="1" stop-color="#7c3aed" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#brand)" />
+  <path d="M17 18h12a14 14 0 0 1 0 28H17V18Zm8 7v14h4a7 7 0 0 0 0-14h-4Zm15-1h7v22h-7V24Zm0-8h7v6h-7v-6Z" fill="#fff" />
+</svg>

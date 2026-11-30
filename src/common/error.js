@@ -1,26 +1,7 @@
 // @ts-check
 
 /**
- * @type {string} A general message to ask user to try again later.
- */
-const TRY_AGAIN_LATER = "Please try again later";
-
-/**
- * @type {Object<string, string>} A map of error types to secondary error messages.
- */
-const SECONDARY_ERROR_MESSAGES = {
-  MAX_RETRY:
-    "You can deploy own instance or wait until public will be no longer limited",
-  NO_TOKENS:
-    "Please add an env variable called PAT_1 with your GitHub API token in vercel",
-  USER_NOT_FOUND: "Make sure the provided username is not an organization",
-  GRAPHQL_ERROR: TRY_AGAIN_LATER,
-  GITHUB_REST_API_ERROR: TRY_AGAIN_LATER,
-  WAKATIME_USER_NOT_FOUND: "Make sure you have a public WakaTime profile",
-};
-
-/**
- * Custom error class to handle custom GRS errors.
+ * Error type used by GitHub data fetchers.
  */
 class CustomError extends Error {
   /**
@@ -32,7 +13,6 @@ class CustomError extends Error {
   constructor(message, type) {
     super(message);
     this.type = type;
-    this.secondaryMessage = SECONDARY_ERROR_MESSAGES[type] || type;
   }
 
   static MAX_RETRY = "MAX_RETRY";
@@ -40,7 +20,6 @@ class CustomError extends Error {
   static USER_NOT_FOUND = "USER_NOT_FOUND";
   static GRAPHQL_ERROR = "GRAPHQL_ERROR";
   static GITHUB_REST_API_ERROR = "GITHUB_REST_API_ERROR";
-  static WAKATIME_ERROR = "WAKATIME_ERROR";
 }
 
 /**
@@ -50,35 +29,16 @@ class MissingParamError extends Error {
   /**
    * Missing query parameter error constructor.
    *
-   * @param {string[]} missedParams An array of missing parameters names.
-   * @param {string=} secondaryMessage Optional secondary message to display.
+   * @param {string[]} missedParams Missing required values.
    */
-  constructor(missedParams, secondaryMessage) {
-    const msg = `Missing params ${missedParams
-      .map((p) => `"${p}"`)
-      .join(", ")} make sure you pass the parameters in URL`;
+  constructor(missedParams) {
+    const msg = `Missing required values: ${missedParams.join(", ")}`;
     super(msg);
     this.missedParams = missedParams;
-    this.secondaryMessage = secondaryMessage;
   }
 }
-
-/**
- * Retrieve secondary message from an error object.
- *
- * @param {Error} err The error object.
- * @returns {string|undefined} The secondary message if available, otherwise undefined.
- */
-const retrieveSecondaryMessage = (err) => {
-  return "secondaryMessage" in err && typeof err.secondaryMessage === "string"
-    ? err.secondaryMessage
-    : undefined;
-};
 
 export {
   CustomError,
   MissingParamError,
-  SECONDARY_ERROR_MESSAGES,
-  TRY_AGAIN_LATER,
-  retrieveSecondaryMessage,
 };
