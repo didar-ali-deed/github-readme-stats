@@ -31,7 +31,10 @@ await Promise.all([
     `${outputDirectory}/top-languages.svg`,
     renderTopLanguages(languages, { theme }),
   ),
-  copyFile("assets/didar-versions.svg", `${outputDirectory}/didar-versions.svg`),
+  copyFile(
+    "assets/didar-versions.svg",
+    `${outputDirectory}/didar-versions.svg`,
+  ),
   writeFile(
     `${outputDirectory}/index.html`,
     `<!doctype html>

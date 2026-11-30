@@ -21,11 +21,17 @@ const generateTable = () => {
 
   for (let index = 0; index < names.length; index += 3) {
     rows.push(
-      `| ${names.slice(index, index + 3).map((name) => `<code>${name}</code>`).join(" | ")} |`,
+      `| ${names
+        .slice(index, index + 3)
+        .map((name) => `<code>${name}</code>`)
+        .join(" | ")} |`,
     );
   }
 
   return rows.join("\n");
 };
 
-fs.writeFileSync(TARGET_FILE, THEME_TEMPLATE.replace(THEME_TABLE_FLAG, generateTable()));
+fs.writeFileSync(
+  TARGET_FILE,
+  THEME_TEMPLATE.replace(THEME_TABLE_FLAG, generateTable()),
+);
