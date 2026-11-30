@@ -4,28 +4,42 @@ on:
     branches:
       - chore/prettier-format-cleanup
 permissions:
-  contents: write
-  workflows: write
+  contents: read
 jobs:
   format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Format tracked files
-        run: npx prettier --write .
-      - name: Commit formatting changes
+      - name: Format selected files
         run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -u
-            git commit -m "style: apply Prettier formatting"
-            git push
-          fi
+          npx prettier --write \
+            .github/ISSUE_TEMPLATE/bug_report.yml \
+            .github/workflows/codeql-analysis.yml \
+            scripts/generate-static-cards.js \
+            scripts/generate-theme-doc.js \
+            src/cards/types.d.ts \
+            src/common/error.js \
+            src/common/index.js \
+            src/common/ops.js \
+            src/common/render.js \
+            src/fetchers/types.d.ts
+      - name: Upload formatted files
+        uses: actions/upload-artifact@v6
+        with:
+          name: prettier-cleanup-files
+          path: |
+            .github/ISSUE_TEMPLATE/bug_report.yml
+            .github/workflows/codeql-analysis.yml
+            scripts/generate-static-cards.js
+            scripts/generate-theme-doc.js
+            src/cards/types.d.ts
+            src/common/error.js
+            src/common/index.js
+            src/common/ops.js
+            src/common/render.js
+            src/fetchers/types.d.ts
