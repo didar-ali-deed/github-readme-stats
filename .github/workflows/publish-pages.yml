@@ -39,7 +39,7 @@ jobs:
         run: npm run generate-static-cards
         env:
           GITHUB_USERNAME: ${{ github.repository_owner }}
-          PAT_1: ${{ secrets.GITHUB_TOKEN }}
+          PAT_1: ${{ secrets.PAT_1 }}
           CARD_THEME: default
 
       - name: Upload Pages artifact
